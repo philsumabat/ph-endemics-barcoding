@@ -1187,6 +1187,15 @@
         border-bottom: 1px solid var(--border-light);
       }
 
+      .pagination {
+        position: sticky;
+        bottom: 0;
+        z-index: 15;
+        background: var(--bg-page);
+        padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border-light);
+      }
+
       .table-wrapper {
         flex: none;
         max-block-size: min(640px, 74dvh);
@@ -1208,6 +1217,15 @@
         margin-top: -8px;
         margin-bottom: 4px;
         border-bottom: 1px solid var(--border-light);
+      }
+
+      .pagination {
+        position: sticky;
+        bottom: 0;
+        z-index: 15;
+        background: var(--bg-page);
+        padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border-light);
       }
 
       .table-wrapper {
@@ -1250,8 +1268,8 @@
       .pagination {
         flex-direction: column;
         align-items: stretch;
-        gap: 8px;
-        padding-top: 8px;
+        gap: 6px;
+        padding: 8px 0 max(8px, env(safe-area-inset-bottom));
         border-top: 1px solid var(--border-light);
       }
 
@@ -1508,19 +1526,19 @@
     <div class="dlg-body">
       <p id="about-summary-text">Loading summary…</p>
       <p id="about-methods-text">
-        Species taxonomy and species-rank synonyms come from the World Checklist of Vascular Plants
+        Species names and species-rank synonyms come from the World Checklist of Vascular Plants
         (<code>rWCVPdata</code>, CC BY 4.0), excluding hybrids and infraspecific taxa. Sequence counts cover
-        curated NCBI GenBank <code>nuccore</code> entries (excluding <code>UNVERIFIED</code> and
-        <code>UNVERIFIED_CONTAM</code> records) with homonym checks across WCVP and NCBI Taxonomy. Voucher status
-        tracks formal GenBank qualifiers (<code>specimen_voucher</code>, <code>bio_material</code>,
-        <code>culture_collection</code>) alongside secondary <code>/isolate</code> herbarium-code detection and
-        optional literature-verified overrides (<code>data/voucher_overrides.csv</code>)—records lacking GenBank
-        voucher metadata may still be vouchered in their source publications. Counts reflect public GenBank data only
-        (excluding private or BOLD-only records and unpublished data). Building on earlier Philippine DNA barcode
-        audits (e.g., Berba &amp; Matias, 2022, <em>PeerJ</em>,
-        <a href="https://doi.org/10.7717/peerj.13146" target="_blank" rel="noopener">doi:10.7717/peerj.13146</a>),
-        this checklist-first WCVP open-data snapshot lags slightly behind newly described Philippine taxa and
-        complements rather than replaces Co's Digital Flora of the Philippines. Click any species name for full details.
+        public, curated NCBI GenBank <code>nuccore</code> records (excluding <code>UNVERIFIED</code> and
+        <code>UNVERIFIED_CONTAM</code> submissions), checked for homonyms across WCVP and NCBI Taxonomy. Private
+        or BOLD-only sequences and unpublished lab data are not included. Voucher status checks formal GenBank
+        qualifiers (<code>specimen_voucher</code>, <code>bio_material</code>, <code>culture_collection</code>),
+        secondary <code>/isolate</code> herbarium codes, and literature-verified overrides; records missing
+        GenBank voucher tags may still have vouchers in their source papers. This audit builds on earlier
+        Philippine barcoding work like Berba &amp; Matias (2022, <em>PeerJ</em>,
+        <a href="https://doi.org/10.7717/peerj.13146" target="_blank" rel="noopener">doi:10.7717/peerj.13146</a>)
+        using a checklist-first open dataset. Because WCVP can lag behind newly described Philippine species,
+        check Co's Digital Flora of the Philippines for the most recent taxonomic additions. Click any species
+        name for full details.
       </p>
     </div>
   </dialog>
