@@ -1,6 +1,5 @@
 # 07_export_web_db.R
-# Export the merged WCVP + NCBI + IUCN + DENR DAO 2026-20 + CITES dataset
-# to a compact static JSON payload (docs/data.json) for the browser search app.
+# Export outputs/ph_endemics_master.csv and synonyms to docs/data.json for docs/index.html.
 
 library(dplyr)
 library(jsonlite)

@@ -1,7 +1,7 @@
 # 01_wcvp_backbone.R
-# Build the open-data WCVP (rWCVPdata, CC BY 4.0) taxonomic backbone of
-# non-hybrid Philippine-endemic vascular plant species and their species-rank
-# synonyms, preserving foreign-homonym and infraspecific guards.
+# Pull native, non-hybrid Philippine endemic vascular plant species and their
+# species-rank synonyms from WCVP (rWCVPdata, CC BY 4.0). Also saves a
+# distribution lookup so later scripts can catch foreign homonyms.
 
 library(dplyr)
 library(stringr)
@@ -9,7 +9,7 @@ library(rWCVPdata)
 
 norm_name <- function(x) str_squish(str_replace_all(as.character(x), "\\s*×\\s*", " × "))
 
-# Identify native, extant, non-doubtful Philippine endemic plant_name_ids
+# Native, extant, non-doubtful Philippine endemic plant_name_ids
 ph_dist <- wcvp_distributions %>%
   filter(area_code_l3 == "PHI", introduced == 0, extinct == 0, location_doubtful == 0)
 
@@ -103,7 +103,7 @@ ph_query_names <- bind_rows(accepted_rows, synonym_rows) %>%
   distinct(query_name, accepted_name, status, .keep_all = TRUE) %>%
   arrange(accepted_name, desc(status == "Accepted"), query_name)
 
-# Build WCVP distribution summary for homonym & non-PH infraspecific guards
+# Distribution summary used by later scripts to flag foreign homonyms and non-PH infraspecific names
 wcvp_dist_summary <- wcvp_distributions %>%
   filter(introduced == 0, extinct == 0, location_doubtful == 0) %>%
   group_by(plant_name_id) %>%

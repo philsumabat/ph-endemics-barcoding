@@ -1,6 +1,6 @@
 # 04_iucn_status.R
-# Fetch IUCN Red List categories for accepted Philippine endemics (with binomial-only synonym fallback)
-# Enforces latest == TRUE, Global scope (code == "1"), kingdom == "PLANTAE", and WCVP authority checks.
+# Pull global, latest IUCN Red List v4 categories (PLANTAE only, checked against
+# WCVP authors). Falls back to species-rank synonyms when the accepted name isn't listed.
 
 library(rredlist)
 library(dplyr)
@@ -325,7 +325,7 @@ run_iucn_pipeline <- function(
     accepted_rows <- accepted_rows %>% filter(accepted_name %in% sample_acc)
   }
 
-  # Binomial-only synonym fallback (exclude infraspecific ranks so varieties do not inherit parent species status)
+  # Binomial-only synonym fallback so varieties don't overwrite species status
   syns_by_accepted <- ph_query_names %>%
     filter(
       status == "Synonym",

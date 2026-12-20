@@ -1,7 +1,8 @@
 # 02_ncbi_counts.R
-# Query NCBI Taxonomy ([All Names] + Viridiplantae) and verified nuccore UIDs + esummary metadata
-# Excludes UNVERIFIED / UNVERIFIED_CONTAM GenBank submissions, discovers all genes/plastomes via
-# esummary, deduplicates UIDs across synonyms, and guards against foreign homonyms.
+# Query NCBI Taxonomy ([All Names] + Viridiplantae) and nuccore UIDs, then pull
+# esummary metadata to count barcode loci, plastomes, and other detected genes.
+# Skips UNVERIFIED / UNVERIFIED_CONTAM entries, deduplicates UIDs across synonyms,
+# and drops foreign homonyms using the WCVP distribution lookup.
 
 library(rentrez)
 library(dplyr)
@@ -60,7 +61,7 @@ nuccore_query <- function(term, retmax = retmax_uids, sleep_sec = req_sleep) {
   list(count = cnt, ids = ids, truncated = isTRUE(cnt > length(ids)))
 }
 
-# Synced with KNOWN_GENE_PATTERNS (R-16)
+# Keep in sync with KNOWN_GENE_PATTERNS
 LOCUS_FILTERS <- list(
   total     = NULL,
   rbcL      = '(rbcL[Gene] OR rbcL[Title] OR "ribulose-1,5-bisphosphate carboxylase"[Title])',
@@ -106,7 +107,7 @@ KNOWN_GENE_PATTERNS <- list(
   "SSR/microsatellite" = "microsatellite|simple sequence repeat"
 )
 
-# Exclude tRNA anticodons and herbarium codes from parenthetical gene symbol extraction (R-09)
+# Skip tRNA anticodons and herbarium codes when grabbing gene symbols in parentheses
 PAREN_EXCLUDE_CODES <- c(
   "FLAS", "PNH", "US", "NY", "BM", "K", "L", "A", "MO", "CAS", "SEL", "SING",
   "UAA", "GAA", "UGA", "GUU", "CAU", "GAU", "CAA", "UUU", "UUC", "UUG", "CUU",
@@ -115,7 +116,7 @@ PAREN_EXCLUDE_CODES <- c(
   "ACG", "GCU", "GCC", "GCA", "GCG", "UCU", "UCC", "UCA", "UCG", "AGU", "AGC"
 )
 
-# Component symbols already covered by composite spacer/locus labels in KNOWN_GENE_PATTERNS (R-09)
+# Already covered by composite spacer/locus names in KNOWN_GENE_PATTERNS
 COMPOSITE_COMPONENT_MAP <- list(
   "psbA-trnH" = c("psba", "trnh"),
   "trnL-trnF" = c("trnl", "trnf"),
@@ -136,7 +137,7 @@ parse_esummary_record <- function(title_str, genome_str, slen_val, subname_str) 
   is_mito_org <- g_str %in% c("mitochondrion", "mitochondrial") ||
     grepl("mitochondri", title_str %||% "", ignore.case = TRUE)
 
-  # Bound plastome length heuristic to 50,000-250,000 bp and exclude nuclear WGS scaffolds/chromosomes (R-01 / R-09)
+  # Keep plastome length heuristic to 50-250 kb and skip nuclear scaffolds/chromosomes
   is_wgs_or_chrom <- grepl("scaffold|chromosome|whole genome shotgun|contig", title_str %||% "", ignore.case = TRUE)
   is_plastome <- is_plastid_org && !is_wgs_or_chrom && (
     grepl("complete genome|complete plastid genome|complete chloroplast genome|\\bplastome\\b", title_str %||% "", ignore.case = TRUE) ||
@@ -152,7 +153,7 @@ parse_esummary_record <- function(title_str, genome_str, slen_val, subname_str) 
     }
   }
 
-  # Avoid redundant component tokens when composite locus is already matched (e.g. trnH when psbA-trnH is present)
+  # Skip individual tokens when the full spacer is already matched (e.g. trnH inside psbA-trnH)
   if ("psbA-trnH" %in% hits) hits <- setdiff(hits, "trnH")
   if ("trnS-trnG" %in% hits) hits <- setdiff(hits, "trnG")
   if ("trnL-trnF" %in% hits && grepl("trnT-trnL|trnL-trnT", combined, ignore.case = TRUE)) {
@@ -299,8 +300,8 @@ get_ncbi_info <- function(species_name, retmax = retmax_uids, sleep_sec = req_sl
     ))
   }
 
-  # Fallback for > esummary_cap sequence taxa (R-02): run targeted locus queries FIRST and merge their UIDs
-  # with head(tot$ids, 200L) so ncbi_genes_detected is never blinded by WGS scaffolds
+  # Taxa with > esummary_cap sequences (usually WGS genomes): run targeted locus
+  # queries first and add head(tot$ids, 200L) so scaffolds don't crowd out barcode hits
   r_rbcl <- nuccore_query(paste0(org_q, " AND ", LOCUS_FILTERS$rbcL),      retmax = retmax, sleep_sec = sleep_sec)
   r_matk <- nuccore_query(paste0(org_q, " AND ", LOCUS_FILTERS$matK),      retmax = retmax, sleep_sec = sleep_sec)
   r_its  <- nuccore_query(paste0(org_q, " AND ", LOCUS_FILTERS$ITS),       retmax = retmax, sleep_sec = sleep_sec)
@@ -315,8 +316,7 @@ get_ncbi_info <- function(species_name, retmax = retmax_uids, sleep_sec = req_sl
   sample_uids <- unique(c(locus_uids, head(tot$ids, 200L)))
   uid_tbl <- fetch_uid_summaries(sample_uids, sleep_sec = sleep_sec)
 
-  # Ensure UIDs returned by targeted LOCUS_FILTERS (e.g. annotated plastomes or scaffolds with [Gene] tags)
-  # reflect their matched barcode locus in uid_tbl and ncbi_genes_detected (R-02)
+  # Make sure UIDs from targeted LOCUS_FILTERS keep their matched locus label
   if (nrow(uid_tbl) > 0L) {
     add_locus_token <- function(genes_vec, cond_vec, token) {
       ifelse(
@@ -379,7 +379,7 @@ aggregate_ncbi_group <- function(acc, g_df, results_cache, failed_errors, sleep_
   acc_ok <- acc %in% names(results_cache)
   complete_group <- (n_ok == length(all_q))
 
-  # Foreign homonym guard on WCVP backup synonyms (R-03)
+  # Foreign homonym check on WCVP synonyms
   foreign_hom_syns <- if ("has_foreign_wcvp_homonym" %in% names(g_df)) {
     unique(g_df$query_name[g_df$status == "Synonym" & coalesce(g_df$has_foreign_wcvp_homonym, FALSE)])
   } else {

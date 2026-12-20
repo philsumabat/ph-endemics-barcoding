@@ -1,6 +1,6 @@
 # 05_merge_and_summarize.R
-# Merge NCBI (all-genes esummary + direct source provenance), IUCN, DENR DAO 2026-20,
-# and CITES onto the 4,947 WCVP non-hybrid Philippine endemic species.
+# Join NCBI counts, provenance, IUCN, DENR DAO 2026-20, and CITES onto the
+# 4,947 WCVP Philippine endemic species and write the summary CSVs.
 
 library(dplyr)
 library(stringr)

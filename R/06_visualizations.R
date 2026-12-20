@@ -1,13 +1,12 @@
 # 06_visualizations.R
-# Generate cohesive, minimalist 300-dpi PNG figures for the Philippine endemic
-# vascular flora NCBI GenBank DNA barcoding audit.
+# Make the four 300-dpi summary figures in outputs/figures/.
 #
-# Fixed global semantic palette across all 4 figures:
-#   - Deep slate-teal (#1F6E78): sequenced coverage / confirmed PH provenance / readiness benchmarks
-#   - Soft teal (#70A8AE): confirmed PH locality without specimen voucher (Fig 1a tonal step)
-#   - Muted terracotta (#C45B3B): threatened taxa (CR-VU) / priority unsequenced gaps / 0% blind spots
-#   - Soft terracotta (#DF9F89): DENR DAO 2026-20 Other Threatened Species (OTS)
-#   - Quiet neutrals (#222222 ink, #333D4B charcoal, #7A8694 slate, #B6C0CA light slate, #E5E7EB pale gray)
+# Palette used across all 4 plots:
+#   #1F6E78  sequenced / confirmed PH provenance
+#   #70A8AE  PH locality without voucher (Fig 1a)
+#   #C45B3B  threatened (CR-VU) / unsequenced priority gaps
+#   #DF9F89  DENR DAO 2026-20 OTS
+#   grays    background bars, labels, gridlines
 
 library(dplyr)
 library(tidyr)
@@ -30,7 +29,7 @@ m <- m %>%
     is_priority = coalesce(is_threatened, FALSE) | is_cites
   )
 
-# Locked semantic palette (2 accents + quiet neutrals)
+# Shared plot palette
 COL_INK      <- "#222222"
 COL_CHARCOAL <- "#333D4B"
 COL_SLATE_DK <- "#546A7B"
@@ -78,9 +77,7 @@ save_png <- function(plot_obj, stem, width_mm, height_mm) {
   )
 }
 
-# ==============================================================================
-# FIGURE 1: GenBank Source Provenance (a) + Marker Coverage & Readiness (b)
-# ==============================================================================
+# Fig 1: provenance (a) and marker coverage (b)
 prov_order <- c(
   "No locality metadata",
   "Non-PH locality only",
@@ -282,9 +279,7 @@ fig1 <- (free(p1a) | p1b_stack) + plot_layout(widths = c(1.06, 1.12)) +
 
 save_png(fig1, "fig1_coverage_loci_provenance", 183, 106)
 
-# ==============================================================================
-# FIGURE 2: Conservation Risk, DENR DAO 2026-20, & All 7 CITES Families
-# ==============================================================================
+# Fig 2: IUCN, DENR DAO 2026-20, and CITES families
 flora_baseline <- 100 * mean(m$has_seq)
 
 iucn_order <- c("CR", "EN", "VU", "NT", "LC", "DD", "Unassessed")
@@ -473,9 +468,7 @@ fig2 <- top_fig2 / free(p2c) +
 
 save_png(fig2, "fig2_conservation_and_cites_gaps", 183, 154)
 
-# ==============================================================================
-# FIGURE 3: Top 25 Richness + % Sequenced Column, & Large-Family Blind Spots
-# ==============================================================================
+# Fig 3: top 25 families + large families with 0% coverage
 fam_calc <- m %>%
   group_by(family) %>%
   summarise(
@@ -612,9 +605,7 @@ fig3 <- (p3a_bars | p3a_pct | free(p3b)) + plot_layout(widths = c(0.84, 0.50, 0.
 
 save_png(fig3, "fig3_family_barcoding_gaps", 183, 146)
 
-# ==============================================================================
-# FIGURE 4: Binned NCBI Depth Skew & Pixel-Aligned UpSet Priority Plot
-# ==============================================================================
+# Fig 4: sequence depth skew + priority overlap UpSet plot
 depth_df <- m %>%
   filter(coalesce(total_sequences, 0L) > 0L) %>%
   mutate(
@@ -682,7 +673,7 @@ set_totals <- tibble(
   total = c(sum(prio_raw$dao), sum(prio_raw$iucn), sum(prio_raw$cites))
 )
 
-# Exact shared discrete x-scale expansion guarantees pixel-locked column alignment
+# Same discrete x-limits on both panels so columns line up
 x_upset <- scale_x_discrete(expand = expansion(add = 0.55))
 
 triple_row <- combos %>% filter(is_triple)
@@ -690,7 +681,7 @@ triple_x <- if (nrow(triple_row) > 0L) triple_row$combo_id[1] else 6
 triple_n <- if (nrow(triple_row) > 0L) triple_row$n[1] else 0L
 triple_pct <- if (nrow(triple_row) > 0L) triple_row$pct[1] else 0
 
-# Place y-axis on the right of p4b_top so set labels sit directly adjacent to the dot matrix
+# Put y-axis on the right so set names sit next to the dots
 p4b_top <- ggplot(combos, aes(x = factor(combo_id), y = n, fill = is_triple)) +
   geom_col(width = 0.58, color = NA, show.legend = FALSE) +
   geom_text(aes(label = comma(n)), vjust = -0.35, size = 2.4, color = COL_INK) +
@@ -766,7 +757,7 @@ p4b_sets <- ggplot(set_totals, aes(x = total, y = set)) +
     plot.margin = margin(2, 2, 5, 10)
   )
 
-# Flat 2x2 grid locks p4b_top and p4b_mat into exact column width & x-axis alignment
+# 2x2 layout keeps p4b_top and p4b_mat aligned on the same x-axis
 p4b_grid <- wrap_plots(
   plot_spacer(), p4b_top,
   p4b_sets, p4b_mat,

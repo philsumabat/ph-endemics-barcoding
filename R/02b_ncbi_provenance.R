@@ -1,9 +1,7 @@
 # 02b_ncbi_provenance.R
-# Fetch NCBI GenBank source provenance qualifiers (geo_loc_name/country,
-# specimen_voucher/bio_material/culture_collection, and isolate/strain) via
-# batched E-utilities esummary v2.0 JSON for all verified UIDs of sequenced
-# Philippine endemic species, and optionally merge literature-verified vouchers
-# from data/voucher_overrides.csv.
+# Pull GenBank source metadata (geo_loc_name/country, specimen_voucher,
+# bio_material, culture_collection, isolate/strain) via esummary v2.0 JSON for
+# every matched sequence UID, plus any manual overrides in data/voucher_overrides.csv.
 
 library(dplyr)
 library(httr2)
@@ -25,7 +23,7 @@ sleep_sec <- if (nzchar(api_key)) 0.15 else 0.40
 ph_query_names <- readRDS(query_names_file)
 ncbi_cache     <- readRDS(ncbi_cache_file)
 
-# Collect exact verified UIDs per accepted_name using the same foreign-homonym guard as 02_ncbi_counts.R
+# Match the same UIDs and homonym check used in 02_ncbi_counts.R
 acc_names <- ph_query_names %>%
   filter(status == "Accepted") %>%
   distinct(accepted_name) %>%
@@ -66,7 +64,7 @@ all_uids <- unique(unlist(species_uids))
 message(sprintf("Resolved %d unique verified NCBI UIDs across %d sequenced species.",
                 length(all_uids), sum(lengths(species_uids) > 0L)))
 
-# Heuristic detector for herbarium voucher strings stored in /isolate or /strain
+# Catch herbarium vouchers that submitters put in /isolate or /strain instead of /specimen_voucher
 HERBARIUM_CODES <- paste(c(
   "PNH", "CAHUP", "PUH", "USTH", "CEBU", "LBC", "CMUH", "FEUH", "PNI", "PPI",
   "L", "K", "US", "MO", "NY", "SING", "BO", "E", "A", "GH", "BM", "P", "B",
@@ -208,7 +206,7 @@ if (length(missing_uids) > 0L) {
   }
 }
 
-# Optional manual curation table for literature-verified vouchers
+# Manual overrides for vouchers confirmed from papers
 norm_acc <- function(x) toupper(sub("\\.\\d+$", "", trimws(as.character(x %||% ""))))
 override_accs <- character(0)
 if (file.exists(override_file)) {
