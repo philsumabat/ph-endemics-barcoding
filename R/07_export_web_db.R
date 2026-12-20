@@ -13,8 +13,20 @@ qn <- readRDS(query_names_path)
 
 syn_map <- qn %>%
   filter(status == "Synonym") %>%
+  arrange(accepted_name, query_name) %>%
+  distinct(accepted_name, query_name, .keep_all = TRUE) %>%
+  mutate(
+    syn_auth_yr = trimws(paste(
+      coalesce(taxon_authors, ""),
+      ifelse(is.na(first_published) | !nzchar(first_published), "", as.character(first_published))
+    ))
+  ) %>%
   group_by(accepted_name) %>%
-  summarise(synonyms = paste(sort(unique(query_name)), collapse = "; "), .groups = "drop")
+  summarise(
+    synonyms = paste(query_name, collapse = "; "),
+    syn_authors = paste(syn_auth_yr, collapse = "; "),
+    .groups = "drop"
+  )
 
 df <- m %>%
   left_join(syn_map, by = "accepted_name") %>%
@@ -27,6 +39,7 @@ df <- m %>%
     life = coalesce(lifeform_description, ""),
     clim = coalesce(climate_description, ""),
     syn = coalesce(synonyms, ""),
+    syn_a = coalesce(syn_authors, ""),
     syn_gb = coalesce(synonyms_with_counts, ""),
     taxid = coalesce(as.character(accepted_taxid), ""),
     seq = coalesce(as.integer(total_sequences), 0L),
