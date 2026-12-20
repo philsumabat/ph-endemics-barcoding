@@ -1,0 +1,9 @@
+.DS_Store
+.Renviron
+.Rhistory
+.RData
+HANDOFF.md
+data/cache/*.rds
+data/cites.csv
+data/dao_2026_20.csv
+outputs/

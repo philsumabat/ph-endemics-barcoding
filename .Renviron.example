@@ -1,0 +1,4 @@
+# Copy to .Renviron and add your API keys before running R/02_ncbi_counts.R and R/04_iucn_status.R
+ENTREZ_KEY=your_ncbi_entrez_api_key_here
+IUCN_REDLIST_KEY=your_iucn_redlist_v4_api_key_here
+CITES_TOKEN=your_speciesplus_cites_api_token_here

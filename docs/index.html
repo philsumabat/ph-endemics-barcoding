@@ -1,0 +1,2418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Philippine Endemic Vascular Plants — DNA Barcoding Database</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --text-primary: #111827;
+      --text-secondary: #374151;
+      --text-muted: #6b7280;
+      --bg-page: #ffffff;
+      --bg-subtle: #f9fafb;
+      --border-light: #e5e7eb;
+      --font-stack: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, Menlo, Consolas, monospace;
+      --scrollbar-thumb: #cbd5e1;
+      --scrollbar-track: transparent;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-stack);
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+      line-height: 1.55;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px 24px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    main#main-content {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .explorer-viewport {
+      height: calc(100vh - 32px);
+      height: calc(100dvh - 32px);
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #filter-form {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      inset-block-start: 0.75rem;
+      inset-inline-start: 0.75rem;
+      z-index: 100;
+      padding: 8px 14px;
+      background: var(--text-primary);
+      color: #ffffff;
+      border-radius: 6px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    :where(a:any-link, button, input, select, summary):focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+
+    /* Top Search & Utility Row */
+    .controls-wrap {
+      flex: 0 0 auto;
+      margin-bottom: 10px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .search-input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1 1 auto;
+      max-inline-size: 560px;
+      min-inline-size: 0;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+
+    .search-row input[type="search"] {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: 100%;
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      min-height: 36px;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+    }
+
+    .search-row input[type="search"]:focus {
+      border-color: var(--text-primary);
+    }
+
+    .search-row .btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    #btn-filters {
+      display: none;
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .nav-cluster {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-inline-start: auto;
+      flex: 0 0 auto;
+    }
+
+    #btn-about {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    .back-link {
+      flex: 0 0 auto;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      padding: 4px 2px;
+    }
+
+    .back-link:hover {
+      color: var(--text-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .search-dropdown {
+      position: absolute;
+      inset-block-start: calc(100% + 4px);
+      inset-inline: 0;
+      z-index: 30;
+      list-style: none;
+      background: var(--bg-page);
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      box-shadow: 0 8px 24px rgba(17, 24, 39, 0.1);
+      max-block-size: 280px;
+      overflow-y: auto;
+      padding: 4px 0;
+    }
+
+    .search-dropdown[hidden] {
+      display: none;
+    }
+
+    .search-dropdown li {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .search-dropdown li:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    .search-dropdown li.is-active {
+      background-color: #f3f4f6;
+    }
+
+    .opt-italic {
+      font-style: italic;
+    }
+
+    .opt-field {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    #btn-search {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    /* Active filter chips bar (hidden when no filters active) */
+    .active-filters {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 6px 10px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      font-size: 0.78rem;
+    }
+
+    .active-filters[hidden] {
+      display: none;
+    }
+
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      background: var(--bg-page);
+      border: 1px solid #d1d5db;
+      border-radius: 999px;
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      line-height: 1.4;
+    }
+
+    .filter-chip-x {
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.88rem;
+      line-height: 1;
+      padding: 0 1px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .filter-chip-x:hover {
+      color: var(--text-primary);
+    }
+
+    .chips-clear {
+      margin-inline-start: auto;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      padding: 2px 4px;
+    }
+
+    .chips-clear:hover {
+      color: var(--text-primary);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 13px;
+      min-height: 36px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      border-radius: 6px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border-light);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background-color: #e5e7eb;
+      border-color: #d1d5db;
+    }
+
+    .btn-primary {
+      background-color: var(--text-primary);
+      color: #ffffff;
+      border-color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: #1f2937;
+      border-color: #1f2937;
+    }
+
+    .btn-outline {
+      background-color: var(--bg-page);
+      border: 1px solid #d1d5db;
+      color: var(--text-secondary);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: #9ca3af;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Main Workspace Split */
+    .workspace-body {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .filter-sidebar {
+      flex: 0 0 240px;
+      display: flex;
+      flex-direction: column;
+      padding: 0 12px 8px 4px;
+      border-right: 1px solid var(--border-light);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    .sidebar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+      padding-bottom: 8px;
+      margin-bottom: 2px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .sidebar-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-primary);
+    }
+
+    .sidebar-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-reset-quiet {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      padding: 2px 4px;
+    }
+
+    .btn-reset-quiet:hover:not(:disabled) {
+      color: var(--text-primary);
+    }
+
+    .btn-reset-quiet:disabled {
+      color: #9ca3af;
+      text-decoration: none;
+      cursor: default;
+    }
+
+    #btn-drawer-done {
+      display: none;
+      min-height: 28px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+    }
+
+    .filter-backdrop {
+      display: none;
+    }
+
+    .filter-group {
+      border-bottom: 1px solid var(--border-light);
+      padding: 5px 0;
+    }
+
+    .filter-group:last-child {
+      border-bottom: 0;
+    }
+
+    .filter-group > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      list-style: none;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      padding: 2px 0;
+      user-select: none;
+    }
+
+    .filter-group > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .filter-group > summary::after {
+      content: "+";
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #9ca3af;
+      line-height: 1;
+    }
+
+    .filter-group[open] > summary::after {
+      content: "−";
+    }
+
+    .filter-group > summary:hover {
+      color: var(--text-primary);
+    }
+
+    .filter-group-body {
+      padding-top: 5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .prov-sublist {
+      margin-top: 4px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .more-loci-details {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px dashed var(--border-light);
+    }
+
+    .more-loci-details > summary {
+      font-size: 0.76rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--text-muted);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 0;
+      user-select: none;
+    }
+
+    .more-loci-details > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .more-loci-details > summary::after {
+      content: "▸";
+      font-size: 0.72rem;
+      color: #9ca3af;
+    }
+
+    .more-loci-details[open] > summary::after {
+      content: "▾";
+    }
+
+    .more-loci-details > summary:hover {
+      color: var(--text-primary);
+    }
+
+    .more-loci-body {
+      padding: 6px 2px 2px;
+      min-width: 0;
+    }
+
+    .loci-filter-input {
+      -webkit-appearance: none;
+      appearance: none;
+      display: block;
+      inline-size: 100%;
+      max-inline-size: 100%;
+      min-width: 0;
+      font: inherit;
+      font-size: 0.78rem;
+      padding: 5px 8px;
+      border: 1px solid #d1d5db;
+      border-radius: 5px;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      margin-bottom: 6px;
+    }
+
+    .loci-filter-input:focus {
+      border-color: var(--text-primary);
+    }
+
+    .all-loci-scroll {
+      max-block-size: 168px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 4px 6px;
+      border: 1px solid var(--border-light);
+      border-radius: 5px;
+      background: var(--bg-subtle);
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    .mode-bar {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      margin-bottom: 1px;
+    }
+
+    .side-check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      font-size: 0.81rem;
+    }
+
+    .logic-toggle {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      font-size: 0.7rem;
+      color: #9ca3af;
+    }
+
+    .logic-btn {
+      border: 0;
+      background: transparent;
+      padding: 1px 2px;
+      font-family: inherit;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #9ca3af;
+      cursor: pointer;
+    }
+
+    .logic-btn:hover {
+      color: var(--text-secondary);
+    }
+
+    .logic-btn[aria-pressed="true"] {
+      color: var(--text-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      min-height: 22px;
+      line-height: 1.25;
+    }
+
+    .check-item[hidden] {
+      display: none;
+    }
+
+    .check-item input {
+      accent-color: var(--text-primary);
+      inline-size: 13px;
+      block-size: 13px;
+      flex: 0 0 auto;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .check-item:has(input:disabled) {
+      opacity: 0.36;
+      cursor: not-allowed;
+    }
+
+    .check-item input:disabled {
+      cursor: not-allowed;
+    }
+
+    .check-item.mono {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+    }
+
+    /* Dense, pill-free academic table */
+    .results-section {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-wrapper {
+      flex: 1 1 0;
+      min-height: 0;
+      overflow: auto;
+      max-inline-size: 100%;
+      container-type: inline-size;
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    table {
+      inline-size: 100%;
+      min-inline-size: 920px;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 0;
+      text-align: start;
+    }
+
+    thead th {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+      background-color: var(--bg-page);
+      border-bottom: 1px solid var(--border-light);
+      font-size: 0.71rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      padding: 8px;
+      white-space: nowrap;
+      text-align: start;
+    }
+
+    thead th.num {
+      text-align: right;
+    }
+
+    thead th:has(> button) {
+      padding: 0;
+    }
+
+    thead th button.sort-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      inline-size: 100%;
+      min-height: 36px;
+      padding: 8px;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      text-align: start;
+    }
+
+    thead th.num button.sort-btn {
+      justify-content: flex-end;
+    }
+
+    thead th button.sort-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-subtle);
+    }
+
+    .sort-icon::after {
+      content: "↕";
+      opacity: 0.35;
+      font-size: 0.7rem;
+    }
+
+    th[aria-sort="ascending"] .sort-icon::after {
+      content: "↑";
+      opacity: 1;
+      color: var(--text-primary);
+    }
+
+    th[aria-sort="descending"] .sort-icon::after {
+      content: "↓";
+      opacity: 1;
+      color: var(--text-primary);
+    }
+
+    tbody td,
+    tbody th {
+      padding: 8px;
+      border-bottom: 1px solid #f3f4f6;
+      vertical-align: top;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--text-secondary);
+      overflow-wrap: break-word;
+    }
+
+    tbody tr:hover {
+      background-color: var(--bg-subtle);
+    }
+
+    tbody th {
+      font-weight: 400;
+      text-align: start;
+    }
+
+    .sp-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      font: inherit;
+      color: var(--text-primary);
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .sp-btn:hover .sp-name {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .sp-name {
+      font-style: italic;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sp-auth {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      margin-left: 4px;
+    }
+
+    .sp-syn {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      margin-top: 2px;
+    }
+
+    .syn-hits {
+      margin-top: 2px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .syn-hits summary {
+      cursor: pointer;
+      list-style: none;
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .syn-hits summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .syn-hits summary::before {
+      content: "▸";
+      font-size: 0.7rem;
+      line-height: 1;
+    }
+
+    .syn-hits[open] summary::before {
+      content: "▾";
+    }
+
+    .syn-hits summary:hover {
+      color: var(--text-primary);
+    }
+
+    .syn-hits ul {
+      list-style: none;
+      margin-top: 3px;
+      padding-left: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .seq-pos {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .loci-text {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .locus-tok {
+      white-space: nowrap;
+    }
+
+    .txt-ok {
+      color: #166534;
+      font-weight: 500;
+    }
+
+    .txt-threat {
+      color: #991b1b;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .txt-muted {
+      color: var(--text-muted);
+    }
+
+    .txt-faint {
+      color: #d1d5db;
+    }
+
+    .ext-links {
+      white-space: nowrap;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .ext-links a {
+      color: var(--text-secondary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .ext-links a:hover {
+      color: var(--text-primary);
+    }
+
+    /* Footer Bar: Result Count + Export + Pagination */
+    .pagination {
+      flex: 0 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding-top: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .results-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+    }
+
+    .btn-csv-footer {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 2px 4px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn-csv-footer:hover:not(:disabled) {
+      color: var(--text-primary);
+    }
+
+    .btn-csv-footer:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      text-decoration: none;
+    }
+
+    .page-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .page-controls .btn {
+      min-height: 32px;
+      padding: 4px 11px;
+      font-size: 0.8rem;
+    }
+
+    .page-indicator {
+      display: inline-block;
+      min-inline-size: 162px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .empty-state {
+      padding: 36px 12px;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    @container (width < 720px) {
+      table, colgroup, thead, tbody, tr, th, td {
+        display: block;
+        min-inline-size: 0;
+      }
+
+      table {
+        table-layout: auto;
+      }
+
+      colgroup, thead { display: none; }
+
+      tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px 12px;
+        margin-bottom: 10px;
+        background-color: var(--bg-subtle);
+        border: 1px solid var(--border-light);
+        border-radius: 6px;
+        padding: 10px 12px;
+      }
+
+      tbody th {
+        grid-column: 1 / -1;
+        padding: 0 0 6px;
+        margin-bottom: 2px;
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      tbody td {
+        padding: 2px 0;
+        border-bottom: 0;
+        font-size: 0.8rem;
+      }
+
+      tbody td[data-label="Loci"],
+      tbody td[data-label="Links"] {
+        grid-column: 1 / -1;
+      }
+
+      td.num {
+        text-align: start;
+      }
+
+      tbody td::before {
+        content: attr(data-label) ": ";
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        margin-right: 4px;
+      }
+    }
+
+    /* Detail & About Dialogs */
+    dialog#detail-dialog,
+    dialog#about-dialog {
+      inline-size: min(92vw, 600px);
+      max-block-size: 86vh;
+      margin: auto;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      box-shadow: 0 18px 40px rgba(17, 24, 39, 0.14);
+    }
+
+    dialog#about-dialog {
+      inline-size: min(92vw, 640px);
+    }
+
+    dialog#detail-dialog::backdrop,
+    dialog#about-dialog::backdrop {
+      background: rgba(17, 24, 39, 0.4);
+    }
+
+    .dlg-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+    }
+
+    .dlg-family {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .about-updated {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dlg-head h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .dlg-auth {
+      font-weight: 400;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-left: 4px;
+    }
+
+    .dlg-body {
+      padding: 16px 20px 20px;
+      overflow-y: auto;
+      max-block-size: calc(86vh - 80px);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .dlg-body p + p {
+      margin-top: 8px;
+    }
+
+    .dlg-body h3 {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin: 16px 0 6px;
+    }
+
+    .dlg-dl {
+      display: grid;
+      grid-template-columns: minmax(120px, 155px) 1fr;
+      gap: 9px 14px;
+      font-size: 0.86rem;
+    }
+
+    .dlg-dl dt {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .dlg-dl dd {
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .dlg-dl dd a {
+      color: var(--text-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    @media (max-width: 1188px) {
+      .explorer-viewport {
+        height: auto;
+        min-height: 0;
+      }
+
+      #filter-form {
+        flex: none;
+      }
+
+      .workspace-body {
+        flex: none;
+        display: block;
+      }
+
+      #btn-filters {
+        display: inline-flex;
+      }
+
+      .filter-sidebar {
+        display: none;
+      }
+
+      .filter-sidebar.is-open {
+        display: flex;
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(300px, 88vw);
+        background: var(--bg-page);
+        z-index: 50;
+        overflow-y: auto;
+        padding: 16px;
+        border-right: 1px solid var(--border-light);
+        box-shadow: 4px 0 24px rgba(17, 24, 39, 0.16);
+      }
+
+      .filter-sidebar.is-open #btn-drawer-done {
+        display: inline-flex;
+      }
+
+      .filter-backdrop.is-open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        background: rgba(17, 24, 39, 0.35);
+      }
+
+      .results-section {
+        flex: none;
+      }
+
+      .controls-wrap {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg-page);
+        padding: 8px 0 10px;
+        margin-top: -8px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      .table-wrapper {
+        flex: none;
+        max-block-size: min(640px, 74dvh);
+      }
+    }
+
+    @media (max-height: 560px) and (min-width: 1189px) {
+      .explorer-viewport {
+        height: auto;
+        min-height: 0;
+      }
+
+      .controls-wrap {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg-page);
+        padding: 8px 0 10px;
+        margin-top: -8px;
+        margin-bottom: 4px;
+        border-bottom: 1px solid var(--border-light);
+      }
+
+      .table-wrapper {
+        max-block-size: min(560px, 65dvh);
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 12px 14px 20px;
+      }
+
+      .search-row {
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      #btn-filters {
+        order: 1;
+      }
+
+      .nav-cluster {
+        order: 2;
+        gap: 8px;
+      }
+
+      .search-input-group {
+        order: 3;
+        flex: 1 1 100%;
+        max-inline-size: none;
+      }
+
+      .table-wrapper {
+        max-block-size: none;
+        overflow: visible;
+        border-top: 0;
+        border-bottom: 0;
+      }
+
+      .pagination {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding-top: 8px;
+        border-top: 1px solid var(--border-light);
+      }
+
+      .results-meta {
+        justify-content: space-between;
+      }
+
+      .page-controls {
+        justify-content: space-between;
+      }
+
+      .page-indicator {
+        min-inline-size: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to table</a>
+
+  <main id="main-content">
+    <h1 class="visually-hidden">Philippine Endemic Vascular Plants — DNA Barcoding Database</h1>
+
+    <div class="explorer-viewport" id="explorer-viewport">
+      <form id="filter-form">
+        <div id="filter-backdrop" class="filter-backdrop" aria-hidden="true"></div>
+        <div class="workspace-body">
+          <aside class="filter-sidebar" id="filter-sidebar" aria-label="Filters">
+            <div class="sidebar-head">
+              <span class="sidebar-title">Filters</span>
+              <div class="sidebar-head-actions">
+                <button type="button" class="btn-reset-quiet" id="btn-reset" disabled title="Clear search text and reset all active filters">Reset</button>
+                <button type="button" class="btn btn-outline" id="btn-drawer-done">Done</button>
+              </div>
+            </div>
+
+            <details class="filter-group" open>
+              <summary id="sum-seq" title="Filter by whether verified NCBI GenBank sequences exist and where specimens were collected">GenBank records</summary>
+              <div class="filter-group-body">
+                <div class="side-check-list" role="radiogroup" aria-label="GenBank record status">
+                  <label class="check-item" title="Show all 4,947 WCVP Philippine endemic species"><input type="radio" name="seq" value="all" checked> All species</label>
+                  <label class="check-item" title="Show species with at least 1 verified NCBI GenBank sequence"><input type="radio" name="seq" value="sequenced"> Sequenced</label>
+                  <label class="check-item" title="Show species with 0 verified NCBI GenBank sequences"><input type="radio" name="seq" value="unsequenced"> Unsequenced</label>
+                </div>
+                <div class="side-check-list prov-sublist" role="group" aria-label="Sequence provenance">
+                  <label class="check-item" title="At least 1 GenBank sequence lists Philippines in its locality metadata"><input type="checkbox" name="prov" value="ph"> Philippine origin</label>
+                  <label class="check-item" title="At least 1 GenBank sequence has voucher metadata (specimen_voucher, /isolate voucher, or literature-verified)"><input type="checkbox" name="prov" value="vch"> Vouchered</label>
+                </div>
+              </div>
+            </details>
+
+            <details class="filter-group" open>
+              <summary id="sum-locus" title="Filter by standard plant DNA barcoding markers and all other detected GenBank loci">Loci</summary>
+              <div class="filter-group-body">
+                <div class="mode-bar">
+                  <span>Match</span>
+                  <span class="logic-toggle" data-group="locus" role="group" aria-label="Loci filter mode">
+                    <button type="button" class="logic-btn" data-mode="and" aria-pressed="true" title="Species must have all checked loci">AND</button>/<button type="button" class="logic-btn" data-mode="or" aria-pressed="false" title="Species may have any checked locus">OR</button>
+                  </span>
+                </div>
+                <div class="side-check-list" role="group" aria-label="Barcode loci">
+                  <label class="check-item mono" title="CBOL core plastid locus (ribulose-1,5-bisphosphate carboxylase large subunit)"><input type="checkbox" name="locus" value="rbcl"> rbcL</label>
+                  <label class="check-item mono" title="CBOL core plastid locus (maturase K)"><input type="checkbox" name="locus" value="matk"> matK</label>
+                  <label class="check-item mono" title="Nuclear ribosomal internal transcribed spacer (ITS / ITS1 / ITS2)"><input type="checkbox" name="locus" value="its"> ITS</label>
+                  <label class="check-item mono" title="Supplementary plastid intergenic spacer (psbA-trnH)"><input type="checkbox" name="locus" value="psba"> psbA-trnH</label>
+                  <label class="check-item mono" title="Supplementary plastid region (trnL-trnF spacer/intron)"><input type="checkbox" name="locus" value="trnl"> trnL-F</label>
+                  <label class="check-item" title="Complete plastid/chloroplast genome (50–250 kbp)"><input type="checkbox" name="locus" value="plast"> Plastome</label>
+                </div>
+                <details class="more-loci-details" id="all-loci-group">
+                  <summary id="sum-all-loci" title="Filter across every additional gene and locus detected in verified NCBI GenBank records">More loci…</summary>
+                  <div class="more-loci-body">
+                    <div class="mode-bar">
+                      <span>Match</span>
+                      <span class="logic-toggle" data-group="all_locus" role="group" aria-label="More loci filter mode">
+                        <button type="button" class="logic-btn" data-mode="and" aria-pressed="false" title="Species must have all checked loci">AND</button>/<button type="button" class="logic-btn" data-mode="or" aria-pressed="true" title="Species may have any checked locus">OR</button>
+                      </span>
+                    </div>
+                    <label for="all-loci-search" class="visually-hidden">Filter list of all loci</label>
+                    <input type="search" id="all-loci-search" class="loci-filter-input" placeholder="Find locus…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false">
+                    <div class="side-check-list all-loci-scroll" id="all-loci-list" role="group" aria-label="All detected GenBank loci"></div>
+                  </div>
+                </details>
+              </div>
+            </details>
+
+            <details class="filter-group" open>
+              <summary id="sum-cons" title="Filter by global extinction risk, national threatened-plant law, or CITES trade controls">Priority</summary>
+              <div class="filter-group-body">
+                <div class="mode-bar">
+                  <span>Match</span>
+                  <span class="logic-toggle" data-group="cons" role="group" aria-label="Priority filter mode">
+                    <button type="button" class="logic-btn" data-mode="and" aria-pressed="false" title="Species must meet all checked listings">AND</button>/<button type="button" class="logic-btn" data-mode="or" aria-pressed="true" title="Species may meet any checked listing">OR</button>
+                  </span>
+                </div>
+                <div class="side-check-list" role="group" aria-label="Conservation and trade listings">
+                  <label class="check-item" title="Threatened under IUCN CR–VU, DENR DAO 2026-20, or listed on CITES"><input type="checkbox" name="cons" value="prio"> Any priority</label>
+                  <label class="check-item" title="Global IUCN Red List: Critically Endangered (CR), Endangered (EN), or Vulnerable (VU)"><input type="checkbox" name="cons" value="iucn_t"> IUCN CR–VU</label>
+                  <label class="check-item" title="Listed under DENR Administrative Order No. 2026-20 (CR, EN, VU, or OTS)"><input type="checkbox" name="cons" value="dao"> DAO 2026-20</label>
+                  <label class="check-item" title="Listed in CITES Appendix I or II (trade-regulated)"><input type="checkbox" name="cons" value="cites"> CITES</label>
+                </div>
+              </div>
+            </details>
+
+            <details class="filter-group">
+              <summary id="sum-life" title="Filter by plant growth habit parsed from WCVP lifeform descriptions">Lifeform</summary>
+              <div class="filter-group-body">
+                <div class="mode-bar">
+                  <span>Match</span>
+                  <span class="logic-toggle" data-group="life" role="group" aria-label="Lifeform filter mode">
+                    <button type="button" class="logic-btn" data-mode="and" aria-pressed="false" title="Species must combine all checked habits (incompatible habits disable automatically)">AND</button>/<button type="button" class="logic-btn" data-mode="or" aria-pressed="true" title="Species may have any checked habit">OR</button>
+                  </span>
+                </div>
+                <div class="side-check-list" role="group" aria-label="Plant lifeforms">
+                  <label class="check-item" title="Woody single-stemmed plants"><input type="checkbox" name="life" value="tree"> Tree</label>
+                  <label class="check-item" title="Woody multi-stemmed plants"><input type="checkbox" name="life" value="shrub"> Shrub</label>
+                  <label class="check-item" title="Small woody-based plants"><input type="checkbox" name="life" value="subshrub"> Subshrub</label>
+                  <label class="check-item" title="Plants growing on other plants"><input type="checkbox" name="life" value="epiphyte"> Epiphyte</label>
+                  <label class="check-item" title="Climbing, scrambling, or woody vine plants"><input type="checkbox" name="life" value="climber"> Climber / liana</label>
+                  <label class="check-item" title="Perennial plants with underground storage organs (rhizomes, tubers, pseudobulbs)"><input type="checkbox" name="life" value="geophyte"> Geophyte</label>
+                  <label class="check-item" title="Non-woody annual, biennial, or perennial herbs"><input type="checkbox" name="life" value="herb"> Herb</label>
+                  <label class="check-item" title="Plants growing on rocks"><input type="checkbox" name="life" value="lithophyte"> Lithophyte</label>
+                  <label class="check-item" title="Parasitic or mycoheterotrophic plants"><input type="checkbox" name="life" value="parasite"> Parasite / mycoheterotroph</label>
+                  <label class="check-item" title="Woody grasses (bamboos)"><input type="checkbox" name="life" value="bamboo"> Bamboo</label>
+                </div>
+              </div>
+            </details>
+          </aside>
+
+          <section aria-label="Species results" class="results-section">
+            <search class="controls-wrap" aria-label="Search database">
+              <div class="search-row">
+                <button type="button" class="btn btn-outline" id="btn-filters" aria-controls="filter-sidebar" aria-expanded="false">Filters</button>
+                <div class="search-input-group">
+                  <div class="search-box">
+                    <label for="q" class="visually-hidden">Search species, genus, family, synonym, or gene</label>
+                    <input
+                      type="search"
+                      id="q"
+                      name="q"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded="false"
+                      aria-controls="q-listbox"
+                      placeholder="Search species, genus, family, synonym, or gene…"
+                      autocomplete="off"
+                      autocorrect="off"
+                      autocapitalize="none"
+                      spellcheck="false"
+                    >
+                    <ul id="q-listbox" role="listbox" class="search-dropdown" aria-label="Search suggestions" tabindex="-1" hidden></ul>
+                  </div>
+                  <button type="submit" class="btn btn-primary" id="btn-search">Search</button>
+                </div>
+                <div class="nav-cluster">
+                  <a href="https://philsumabat.github.io/" class="back-link" title="Return to philsumabat.github.io">← philsumabat.github.io</a>
+                  <button type="button" class="btn btn-outline" id="btn-about" title="Dataset summary and methods">About</button>
+                </div>
+              </div>
+            </search>
+
+            <div id="active-filters" class="active-filters" aria-label="Active filters" hidden></div>
+
+            <div id="sort-status" class="visually-hidden" role="status" aria-live="polite"></div>
+            <div id="table-wrapper" tabindex="0" role="region" aria-labelledby="table-caption" class="table-wrapper">
+              <table id="species-table">
+                <caption id="table-caption" class="visually-hidden">
+                  Philippine endemic vascular plant DNA barcoding gap records
+                </caption>
+                <colgroup>
+                  <col style="width: 26%">
+                  <col style="width: 13%">
+                  <col style="width: 7%">
+                  <col style="width: 12.5%">
+                  <col style="width: 11%">
+                  <col style="width: 7%">
+                  <col style="width: 6.5%">
+                  <col style="width: 7.5%">
+                  <col style="width: 9.5%">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th scope="col" data-key="sp" aria-sort="ascending">
+                      <button type="button" class="sort-btn" aria-description="Sortable" title="Accepted WCVP Philippine endemic species name, author, and publication year. Click a species name for full details.">
+                        <span>Species</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" data-key="fam">
+                      <button type="button" class="sort-btn" aria-description="Sortable" title="Plant family according to WCVP">
+                        <span>Family</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" class="num" data-key="seq">
+                      <button type="button" class="sort-btn" aria-description="Sortable" title="Total verified NCBI GenBank nuccore sequences matched (excluding UNVERIFIED records; deduplicated across synonyms)">
+                        <span>Seqs</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" title="Standard DNA barcoding loci detected: rbcL, matK, ITS, psbA-trnH, trnL-F, and complete plastomes">Loci</th>
+                    <th scope="col" data-key="prov">
+                      <button type="button" class="sort-btn" aria-description="Sortable" title="Best confirmed geographic and voucher provenance across GenBank records">
+                        <span>Origin</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" data-key="iucn">
+                      <button type="button" class="sort-btn" aria-description="Sortable" title="Global IUCN Red List v4 category (CR, EN, VU, NT, LC, DD)">
+                        <span>IUCN</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" data-key="dao">
+                      <button type="button" class="sort-btn" aria-description="Sortable" title="Philippine DENR Administrative Order No. 2026-20 category (CR, EN, VU, OTS)">
+                        <span>DAO</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" data-key="cites">
+                      <button type="button" class="sort-btn" aria-description="Sortable" title="CITES Appendix listing for international trade regulation (I or II)">
+                        <span>CITES</span><span class="sort-icon" aria-hidden="true"></span>
+                      </button>
+                    </th>
+                    <th scope="col" title="External database links: NCBI GenBank search and Kew Plants of the World Online (POWO)">Links</th>
+                  </tr>
+                </thead>
+                <tbody id="table-body">
+                  <tr><td colspan="9" class="empty-state">Loading database…</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="pagination" aria-label="Table pagination">
+              <div class="results-meta">
+                <span id="result-info">Loading…</span>
+                <button type="button" class="btn-csv-footer" id="btn-csv" title="Download the currently visible filtered species as CSV">Export CSV</button>
+              </div>
+              <div class="page-controls">
+                <button type="button" class="btn btn-outline" id="btn-prev" disabled>Previous</button>
+                <span id="page-info" class="page-indicator"></span>
+                <button type="button" class="btn btn-outline" id="btn-next" disabled>Next</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <dialog id="about-dialog" closedby="any" aria-labelledby="about-heading">
+    <div class="dlg-head">
+      <div>
+        <h2 id="about-heading">About this dataset</h2>
+        <span id="about-updated" class="about-updated"></span>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-outline" aria-label="Close about dialog">Close</button>
+      </form>
+    </div>
+    <div class="dlg-body">
+      <p id="about-summary-text">Loading summary…</p>
+      <p id="about-methods-text">
+        Species taxonomy and species-rank synonyms come from the World Checklist of Vascular Plants
+        (<code>rWCVPdata</code>, CC BY 4.0), excluding hybrids and infraspecific taxa. Sequence counts cover
+        curated NCBI GenBank <code>nuccore</code> entries (excluding <code>UNVERIFIED</code> and
+        <code>UNVERIFIED_CONTAM</code> records) with homonym checks across WCVP and NCBI Taxonomy. Voucher status
+        tracks formal GenBank qualifiers (<code>specimen_voucher</code>, <code>bio_material</code>,
+        <code>culture_collection</code>) alongside secondary <code>/isolate</code> herbarium-code detection and
+        optional literature-verified overrides (<code>data/voucher_overrides.csv</code>)—records lacking GenBank
+        voucher metadata may still be vouchered in their source publications. Counts reflect public GenBank data only
+        (excluding private or BOLD-only records and unpublished data). Building on earlier Philippine DNA barcode
+        audits (e.g., Berba &amp; Matias, 2022, <em>PeerJ</em>,
+        <a href="https://doi.org/10.7717/peerj.13146" target="_blank" rel="noopener">doi:10.7717/peerj.13146</a>),
+        this checklist-first WCVP open-data snapshot lags slightly behind newly described Philippine taxa and
+        complements rather than replaces Co's Digital Flora of the Philippines. Click any species name for full details.
+      </p>
+    </div>
+  </dialog>
+
+  <dialog id="detail-dialog" closedby="any" aria-labelledby="dlg-title">
+    <div class="dlg-head">
+      <div>
+        <span id="dlg-family" class="dlg-family"></span>
+        <h2 id="dlg-title"><em><strong>Species</strong></em></h2>
+      </div>
+      <form method="dialog">
+        <button type="submit" class="btn btn-outline" aria-label="Close species details">Close</button>
+      </form>
+    </div>
+    <div class="dlg-body">
+      <dl class="dlg-dl" id="dlg-dl"></dl>
+    </div>
+  </dialog>
+
+  <script>
+    const PAGE_SIZE = 50;
+    const MAX_SUGGESTIONS = 12;
+    const FIELD_ORDER = { fam: 0, gen: 1, gene: 2, sp: 3, syn: 4 };
+    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+    let ALL = [];
+    let FILTERED = [];
+    let META = {};
+    let SEARCH_INDEX = [];
+    let currentSuggestions = [];
+    let activeSuggestionIdx = -1;
+    let activeSearchScope = null;
+    let searchTimer = null;
+    let page = 1;
+    let sortKey = 'sp';
+    let sortDir = 'ascending';
+    const DEFAULT_MODES = { locus: 'and', all_locus: 'or', cons: 'or', life: 'or' };
+    let filterModes = { ...DEFAULT_MODES };
+
+    const SEQ_LABELS = {
+      sequenced: 'Sequenced',
+      unsequenced: 'Unsequenced'
+    };
+
+    const PROV_LABELS = {
+      ph: 'Philippine origin',
+      vch: 'Vouchered'
+    };
+
+    const LOCUS_LABELS = {
+      rbcl: 'rbcL',
+      matk: 'matK',
+      its: 'ITS',
+      psba: 'psbA-trnH',
+      trnl: 'trnL-F',
+      plast: 'Plastome'
+    };
+
+    const CONS_LABELS = {
+      prio: 'Any priority',
+      iucn_t: 'IUCN CR–VU',
+      dao: 'DAO 2026-20',
+      cites: 'CITES'
+    };
+
+    const LIFE_RULES = [
+      ['tree', /tree/i],
+      ['shrub', /\bshrub\b/i],
+      ['subshrub', /subshrub/i],
+      ['epiphyte', /epiphyt/i],
+      ['climber', /climb|scrambl|liana/i],
+      ['geophyte', /geophyte|helophyte/i],
+      ['herb', /perennial|annual|biennial/i],
+      ['lithophyte', /lithophyte/i],
+      ['parasite', /parasit|mycotroph/i],
+      ['bamboo', /bamboo/i]
+    ];
+
+    const LIFE_LABELS = {
+      tree: 'Tree',
+      shrub: 'Shrub',
+      subshrub: 'Subshrub',
+      epiphyte: 'Epiphyte',
+      climber: 'Climber / liana',
+      geophyte: 'Geophyte',
+      herb: 'Herb',
+      lithophyte: 'Lithophyte',
+      parasite: 'Parasite / mycoheterotroph',
+      bamboo: 'Bamboo'
+    };
+
+    function splitLifeforms(raw) {
+      if (!raw) return [];
+      const out = [];
+      for (const [key, rx] of LIFE_RULES) {
+        if (rx.test(raw)) out.push(key);
+      }
+      return out;
+    }
+
+    const el = (id) => document.getElementById(id);
+    const fmt = (n) => Number(n || 0).toLocaleString();
+    const esc = (s) => String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+    function fmtYear(yr) {
+      const clean = String(yr || '').trim().replace(/^\(+|\)+$/g, '');
+      return clean ? ` (${clean})` : '';
+    }
+
+    function parseGenbankSynEntries(synGb) {
+      if (!synGb) return [];
+      return synGb.split(';')
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .map((s) => {
+          const m = s.match(/^(.*?)\s*\((\d+)\)\s*$/);
+          return m ? { name: m[1].trim(), count: Number(m[2]) } : { name: s, count: null };
+        });
+    }
+
+    function parseGenbankSyns(synGb) {
+      return parseGenbankSynEntries(synGb).map((e) => e.name);
+    }
+
+    function normThreatCode(v) {
+      if (!v) return '';
+      if (/Critically Endangered/i.test(v)) return 'CR';
+      if (/^Endangered/i.test(v)) return 'EN';
+      if (/Vulnerable/i.test(v)) return 'VU';
+      if (/Other Threatened/i.test(v)) return 'OTS';
+      return v;
+    }
+
+    function lociText(r) {
+      const out = [];
+      if (r.rbcl > 0) out.push('rbcL');
+      if (r.matk > 0) out.push('matK');
+      if (r.its > 0) out.push('ITS');
+      if (r.psba > 0) out.push('psbA-trnH');
+      if (r.trnl > 0) out.push('trnL-F');
+      if (r.plast > 0) out.push('Plastome');
+      return out.length ? `<span class="loci-text">${out.map((t) => `<span class="locus-tok">${t}</span>`).join(', ')}</span>` : '<span class="txt-faint">—</span>';
+    }
+
+    function phCell(r) {
+      if (r.seq === 0) return '<span class="txt-faint">—</span>';
+      if (r.prov === 'PH locality + voucher') return '<span class="txt-ok" title="Philippines locality and formal GenBank voucher metadata">PH, vouchered</span>';
+      if (r.prov === 'PH locality (no voucher)') return '<span class="txt-ok" title="Philippines locality in GenBank; no formal specimen_voucher metadata">PH</span>';
+      if (r.prov === 'Non-PH locality only') return '<span class="txt-muted" title="Only non-Philippine localities listed in GenBank">Outside PH</span>';
+      return '<span class="txt-muted" title="No locality metadata listed in GenBank">Not stated</span>';
+    }
+
+    function iucnCell(r) {
+      if (!r.iucn) return '<span class="txt-faint">—</span>';
+      const cls = ['CR', 'EN', 'VU'].includes(r.iucn) ? 'txt-threat' : 'txt-muted';
+      return `<span class="${cls}">${esc(r.iucn)}</span>`;
+    }
+
+    function daoCell(r) {
+      if (!r.dao) return '<span class="txt-faint">—</span>';
+      return `<span class="txt-threat">${esc(normThreatCode(r.dao))}</span>`;
+    }
+
+    function citesCell(r) {
+      if (!r.cites) return '<span class="txt-faint">—</span>';
+      return `<span>${esc(r.cites.replace('Appendix ', ''))}</span>`;
+    }
+
+    function ncbiUrl(r) {
+      const gbSyns = r.syn_only ? parseGenbankSyns(r.syn_gb) : [];
+      if (gbSyns.length) {
+        const terms = [r.sp, ...gbSyns].map((n) => `"${n}"[Organism]`).join(' OR ');
+        return `https://www.ncbi.nlm.nih.gov/nuccore/?term=${encodeURIComponent(`(${terms})`)}`;
+      }
+      return `https://www.ncbi.nlm.nih.gov/nuccore/?term=${encodeURIComponent(`${r.sp}[Organism]`)}`;
+    }
+
+    function powoUrl(r) {
+      return r.powo ? `https://powo.science.kew.org/taxon/${encodeURIComponent(r.powo)}` : '';
+    }
+
+    function checkedVals(name) {
+      return [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
+    }
+
+    function syncHabitAvailability(fLife) {
+      const inputs = [...document.querySelectorAll('input[name="life"]')];
+      for (const cb of inputs) {
+        const lbl = cb.closest('label');
+        if (!lbl.dataset.baseTitle) lbl.dataset.baseTitle = lbl.title || '';
+      }
+      if (filterModes.life !== 'and' || fLife.length === 0) {
+        for (const cb of inputs) {
+          cb.disabled = false;
+          cb.closest('label').title = cb.closest('label').dataset.baseTitle;
+        }
+        return fLife;
+      }
+
+      const kept = [];
+      for (const cb of inputs) {
+        if (!cb.checked) continue;
+        const candidate = [...kept, cb.value];
+        if (ALL.some((r) => candidate.every((h) => r._habits.includes(h)))) {
+          kept.push(cb.value);
+        } else {
+          cb.checked = false;
+        }
+      }
+
+      const compatible = new Set();
+      for (const r of ALL) {
+        if (kept.every((h) => r._habits.includes(h))) {
+          for (const h of r._habits) compatible.add(h);
+        }
+      }
+
+      for (const cb of inputs) {
+        const lbl = cb.closest('label');
+        if (cb.checked) {
+          cb.disabled = false;
+          lbl.title = lbl.dataset.baseTitle;
+        } else {
+          const ok = compatible.has(cb.value);
+          cb.disabled = !ok;
+          lbl.title = ok ? lbl.dataset.baseTitle : 'No species combine this habit with the current selection';
+        }
+      }
+      return kept;
+    }
+
+    function parseTokenList(str, stripCount) {
+      if (!str) return [];
+      return str.split(';')
+        .map((s) => (stripCount ? s.replace(/\s*\(\d+\)\s*$/, '') : s).trim())
+        .filter(Boolean);
+    }
+
+    function buildSearchIndex() {
+      const seen = new Set();
+      const items = [];
+      const add = (label, key, field) => {
+        const lower = label.toLowerCase();
+        const id = `${key}:${lower}`;
+        if (!lower || seen.has(id)) return;
+        seen.add(id);
+        items.push({ label, key, field, lower });
+      };
+
+      for (const r of ALL) {
+        if (r.fam) add(r.fam, 'fam', 'Family');
+        if (r._genus) add(r._genus, 'gen', 'Genus');
+        if (r.sp) add(r.sp, 'sp', 'Species');
+        for (const s of r._syns) add(s, 'syn', 'Synonym');
+        for (const g of r._genes) {
+          if (!g.startsWith('other_')) add(g, 'gene', 'Gene');
+        }
+      }
+
+      items.sort((a, b) => (FIELD_ORDER[a.key] - FIELD_ORDER[b.key]) || collator.compare(a.label, b.label));
+      SEARCH_INDEX = items;
+    }
+
+    function closeDropdown() {
+      const box = el('q-listbox');
+      const input = el('q');
+      box.hidden = true;
+      box.innerHTML = '';
+      currentSuggestions = [];
+      activeSuggestionIdx = -1;
+      input.setAttribute('aria-expanded', 'false');
+      input.removeAttribute('aria-activedescendant');
+    }
+
+    function setActiveSuggestion(idx) {
+      const box = el('q-listbox');
+      const input = el('q');
+      const prev = box.querySelector('li.is-active');
+      if (prev) {
+        prev.classList.remove('is-active');
+        prev.setAttribute('aria-selected', 'false');
+      }
+      activeSuggestionIdx = idx;
+      if (idx < 0 || idx >= currentSuggestions.length) {
+        input.removeAttribute('aria-activedescendant');
+        return;
+      }
+      const next = box.children[idx];
+      if (next) {
+        next.classList.add('is-active');
+        next.setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', next.id);
+        next.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function updateDropdown() {
+      const q = el('q').value.trim().toLowerCase();
+      if (!q) {
+        closeDropdown();
+        return;
+      }
+
+      const scored = [];
+      for (const item of SEARCH_INDEX) {
+        const pos = item.lower.indexOf(q);
+        if (pos === -1) continue;
+        let rank = 3;
+        if (item.lower === q) rank = 0;
+        else if (pos === 0) rank = 1;
+        else if (item.lower[pos - 1] === ' ' || item.lower[pos - 1] === '-') rank = 2;
+        scored.push({ item, rank });
+      }
+
+      if (!scored.length) {
+        closeDropdown();
+        return;
+      }
+
+      scored.sort((a, b) =>
+        (a.rank - b.rank) ||
+        (FIELD_ORDER[a.item.key] - FIELD_ORDER[b.item.key]) ||
+        collator.compare(a.item.label, b.item.label)
+      );
+
+      currentSuggestions = scored.slice(0, MAX_SUGGESTIONS).map((s) => s.item);
+      activeSuggestionIdx = -1;
+
+      const box = el('q-listbox');
+      box.innerHTML = currentSuggestions.map((item, idx) => {
+        const cls = (item.key === 'sp' || item.key === 'syn' || item.key === 'gen') ? 'opt-italic' : '';
+        return `<li role="option" id="q-opt-${idx}" data-idx="${idx}" aria-selected="false"><span class="${cls}">${esc(item.label)}</span> <span class="opt-field">(${item.field})</span></li>`;
+      }).join('');
+      box.hidden = false;
+      el('q').setAttribute('aria-expanded', 'true');
+      el('q').removeAttribute('aria-activedescendant');
+    }
+
+    function selectSuggestion(idx) {
+      const item = currentSuggestions[idx];
+      if (!item) return;
+      clearTimeout(searchTimer);
+      activeSearchScope = { key: item.key, value: item.lower };
+      el('q').value = item.label;
+      closeDropdown();
+      applyFilters();
+    }
+
+    function renderActiveChips(qRaw, fSeq, fProv, fLoci, fAllLoci, fCons, fLife) {
+      const bar = el('active-filters');
+      const chips = [];
+      if (qRaw) {
+        chips.push({ type: 'q', val: '', label: `Search: “${qRaw}”` });
+      }
+      if (fSeq !== 'all') {
+        chips.push({ type: 'seq', val: fSeq, label: SEQ_LABELS[fSeq] || fSeq });
+      }
+      for (const v of fProv) {
+        chips.push({ type: 'prov', val: v, label: PROV_LABELS[v] || v });
+      }
+      for (const v of fLoci) {
+        chips.push({ type: 'locus', val: v, label: LOCUS_LABELS[v] || v });
+      }
+      for (const v of fAllLoci) {
+        const cb = document.querySelector(`input[name="all_locus"][value="${CSS.escape(v)}"]`);
+        const geneLabel = cb?.closest('label')?.dataset.label || v;
+        chips.push({ type: 'all_locus', val: v, label: geneLabel });
+      }
+      for (const v of fCons) {
+        chips.push({ type: 'cons', val: v, label: CONS_LABELS[v] || v });
+      }
+      for (const v of fLife) {
+        chips.push({ type: 'life', val: v, label: LIFE_LABELS[v] || v });
+      }
+
+      if (!chips.length) {
+        bar.hidden = true;
+        bar.innerHTML = '';
+        return;
+      }
+
+      bar.innerHTML = chips.map((c) =>
+        `<span class="filter-chip"><span>${esc(c.label)}</span><button type="button" class="filter-chip-x" data-chip-type="${esc(c.type)}" data-chip-val="${esc(c.val)}" aria-label="Remove ${esc(c.label)}">×</button></span>`
+      ).join('') + `<button type="button" class="chips-clear" id="btn-chips-clear">Clear all</button>`;
+      bar.hidden = false;
+    }
+
+    function resetAllFilters() {
+      clearTimeout(searchTimer);
+      activeSearchScope = null;
+      closeDropdown();
+      el('filter-form').reset();
+      el('all-loci-search').value = '';
+      for (const lbl of el('all-loci-list').querySelectorAll('label.check-item')) {
+        lbl.hidden = false;
+      }
+      filterModes = { ...DEFAULT_MODES };
+      for (const wrap of document.querySelectorAll('.logic-toggle')) {
+        const grp = wrap.dataset.group;
+        for (const b of wrap.querySelectorAll('button.logic-btn')) {
+          b.setAttribute('aria-pressed', String(b.dataset.mode === DEFAULT_MODES[grp]));
+        }
+      }
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const qRaw = el('q').value.trim();
+      const q = qRaw.toLowerCase();
+      const fSeq = document.querySelector('input[name="seq"]:checked')?.value || 'all';
+      const fProv = checkedVals('prov');
+      const fLoci = checkedVals('locus');
+      const fAllLoci = checkedVals('all_locus');
+      const fCons = checkedVals('cons');
+      const fLife = syncHabitAvailability(checkedVals('life'));
+
+      const seqCountActive = (fSeq !== 'all' ? 1 : 0) + fProv.length;
+      const hasActive = Boolean(q || seqCountActive || fLoci.length || fAllLoci.length || fCons.length || fLife.length);
+      el('btn-reset').disabled = !hasActive;
+      el('sum-seq').textContent = seqCountActive ? `GenBank records (${seqCountActive})` : 'GenBank records';
+      const totalLoci = fLoci.length + fAllLoci.length;
+      el('sum-locus').textContent = totalLoci ? `Loci (${totalLoci})` : 'Loci';
+      el('sum-all-loci').textContent = fAllLoci.length ? `More loci (${fAllLoci.length})` : 'More loci…';
+      el('sum-cons').textContent = fCons.length ? `Priority (${fCons.length})` : 'Priority';
+      el('sum-life').textContent = fLife.length ? `Lifeform (${fLife.length})` : 'Lifeform';
+      const activeGroups = seqCountActive + fLoci.length + fAllLoci.length + fCons.length + fLife.length;
+      el('btn-filters').textContent = activeGroups ? `Filters (${activeGroups})` : 'Filters';
+
+      renderActiveChips(qRaw, fSeq, fProv, fLoci, fAllLoci, fCons, fLife);
+
+      FILTERED = ALL.filter((r) => {
+        if (q) {
+          if (activeSearchScope) {
+            const { key, value } = activeSearchScope;
+            if (key === 'fam' && r.fam.toLowerCase() !== value) return false;
+            if (key === 'gen' && r._genusLower !== value) return false;
+            if (key === 'sp' && r.sp.toLowerCase() !== value) return false;
+            if (key === 'syn' && !r._synsLower.includes(value)) return false;
+            if (key === 'gene' && !r._genesLower.includes(value)) return false;
+          } else if (!r._searchHay.includes(q)) {
+            return false;
+          }
+        }
+        if (fSeq === 'sequenced' && r.seq === 0) return false;
+        if (fSeq === 'unsequenced' && r.seq > 0) return false;
+        const wantPh = fProv.includes('ph');
+        const wantVch = fProv.includes('vch');
+        if (wantPh && wantVch) {
+          if (r.ph_vch === 0) return false;
+        } else if (wantPh) {
+          if (r.ph_geo === 0) return false;
+        } else if (wantVch) {
+          const anyVch = (r.vch || 0) + (r.vch_iso || 0) + (r.vch_lit || 0);
+          if (anyVch === 0) return false;
+        }
+
+        if (fLoci.length) {
+          const locMatch = filterModes.locus === 'and'
+            ? fLoci.every((loc) => r[loc] > 0)
+            : fLoci.some((loc) => r[loc] > 0);
+          if (!locMatch) return false;
+        }
+
+        if (fAllLoci.length) {
+          const allLocMatch = filterModes.all_locus === 'and'
+            ? fAllLoci.every((g) => r._genesLower.includes(g))
+            : fAllLoci.some((g) => r._genesLower.includes(g));
+          if (!allLocMatch) return false;
+        }
+
+        if (fCons.length) {
+          const checkCons = (c) => {
+            if (c === 'prio') return r.prio;
+            if (c === 'iucn_t') return ['CR', 'EN', 'VU'].includes(r.iucn);
+            if (c === 'dao') return Boolean(r.dao);
+            if (c === 'cites') return Boolean(r.cites);
+            return false;
+          };
+          const matchCons = filterModes.cons === 'and'
+            ? fCons.every(checkCons)
+            : fCons.some(checkCons);
+          if (!matchCons) return false;
+        }
+
+        if (fLife.length) {
+          const lifeMatch = filterModes.life === 'and'
+            ? fLife.every((h) => r._habits.includes(h))
+            : fLife.some((h) => r._habits.includes(h));
+          if (!lifeMatch) return false;
+        }
+        return true;
+      });
+
+      sortFiltered();
+      page = 1;
+      renderTable(hasActive);
+    }
+
+    function sortFiltered() {
+      const factor = sortDir === 'ascending' ? 1 : -1;
+      FILTERED.sort((a, b) => {
+        if (sortKey === 'seq') return factor * (a.seq - b.seq);
+        return factor * collator.compare(a[sortKey] || '', b[sortKey] || '');
+      });
+    }
+
+    function renderTable(hasActive) {
+      const total = FILTERED.length;
+      const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      if (page > pages) page = pages;
+      const start = (page - 1) * PAGE_SIZE;
+      const slice = FILTERED.slice(start, start + PAGE_SIZE);
+
+      el('btn-csv').textContent = `Export CSV (${fmt(total)})`;
+      el('btn-csv').title = hasActive
+        ? `Export ${fmt(total)} filtered species as CSV`
+        : `Export all ${fmt(total)} species as CSV`;
+      el('btn-csv').disabled = total === 0;
+      el('table-wrapper').scrollTop = 0;
+
+      const seqCount = FILTERED.filter((r) => r.seq > 0).length;
+      el('result-info').textContent = total
+        ? `${fmt(total)} of ${fmt(ALL.length)} species (${fmt(seqCount)} sequenced)`
+        : `0 of ${fmt(ALL.length)} species`;
+      el('page-info').textContent = total
+        ? `Page ${fmt(page)} of ${fmt(pages)} (${fmt(start + 1)}–${fmt(Math.min(start + PAGE_SIZE, total))})`
+        : 'Page 0 of 0';
+      el('btn-prev').disabled = page <= 1;
+      el('btn-next').disabled = page >= pages;
+
+      const tbody = el('table-body');
+      if (slice.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No endemic species match your current filters.</td></tr>';
+        return;
+      }
+
+      const q = el('q').value.trim().toLowerCase();
+      tbody.innerHTML = slice.map((r, idx) => {
+        const gbEntries = parseGenbankSynEntries(r.syn_gb);
+        const notes = [];
+        if (gbEntries.length) {
+          const sumLbl = r.syn_only
+            ? `Only in GenBank as synonym (${gbEntries.length})`
+            : `GenBank synonyms (${gbEntries.length})`;
+          const items = gbEntries.map((e) => {
+            const cnt = e.count !== null ? ` — ${fmt(e.count)} ${e.count === 1 ? 'seq' : 'seqs'}` : '';
+            return `<li><em>${esc(e.name)}</em>${cnt}</li>`;
+          }).join('');
+          notes.push(`<details class="syn-hits"><summary>${sumLbl}</summary><ul>${items}</ul></details>`);
+        } else if (q && r.syn && !r.sp.toLowerCase().includes(q) && r.syn.toLowerCase().includes(q)) {
+          notes.push(`<div class="sp-syn">Syn: ${esc(r.syn)}</div>`);
+        }
+
+        const powo = powoUrl(r);
+        const links = [
+          `<a href="${ncbiUrl(r)}" target="_blank" rel="noopener">NCBI</a>`,
+          powo ? `<a href="${powo}" target="_blank" rel="noopener">POWO</a>` : ''
+        ].filter(Boolean).join(' &middot; ');
+
+        return `
+          <tr>
+            <th scope="row">
+              <button type="button" class="sp-btn" data-idx="${start + idx}">
+                <span class="sp-name">${esc(r.sp)}</span><span class="sp-auth">${esc(r.auth)}${esc(fmtYear(r.yr))}</span>
+              </button>
+              ${notes.join('')}
+            </th>
+            <td data-label="Family">${esc(r.fam)}</td>
+            <td data-label="Seqs" class="num"><span class="${r.seq > 0 ? 'seq-pos' : 'txt-faint'}">${fmt(r.seq)}</span></td>
+            <td data-label="Loci">${lociText(r)}</td>
+            <td data-label="Origin">${phCell(r)}</td>
+            <td data-label="IUCN">${iucnCell(r)}</td>
+            <td data-label="DAO">${daoCell(r)}</td>
+            <td data-label="CITES">${citesCell(r)}</td>
+            <td data-label="Links"><span class="ext-links">${links}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function formatProvenance(r) {
+      if (r.seq === 0) return 'No GenBank sequences';
+      const parts = [];
+      if (r.ph_geo > 0) {
+        const vchPart = r.ph_vch > 0 ? ` (${fmt(r.ph_vch)} with voucher)` : '';
+        parts.push(`Collected in the Philippines: ${fmt(r.ph_geo)} ${r.ph_geo === 1 ? 'sequence' : 'sequences'}${vchPart}`);
+      }
+      if (r.non_ph > 0) {
+        parts.push(`Outside the Philippines: ${fmt(r.non_ph)}`);
+      }
+      const unstated = Math.max(0, r.seq - r.ph_geo - r.non_ph);
+      if (unstated > 0) {
+        parts.push(`Locality not stated: ${fmt(unstated)}`);
+      }
+      if ((r.vch_iso || 0) > 0) {
+        parts.push(`Possible voucher in /isolate: ${fmt(r.vch_iso)}`);
+      }
+      if ((r.vch_lit || 0) > 0) {
+        parts.push(`Literature-verified voucher: ${fmt(r.vch_lit)}`);
+      }
+      return parts.join(' · ') || 'No locality metadata';
+    }
+
+    function openDetail(r) {
+      el('dlg-family').textContent = r.fam || '';
+      const authPart = `${r.auth || ''}${fmtYear(r.yr)}`.trim();
+      el('dlg-title').innerHTML = `<em><strong>${esc(r.sp)}</strong></em>${authPart ? ` <span class="dlg-auth">${esc(authPart)}</span>` : ''}`;
+      const powo = powoUrl(r);
+      const habitStr = r._habits.length ? r._habits.map((h) => LIFE_LABELS[h]).join(', ') : '';
+      const lifeText = habitStr || r.life || '—';
+      const gbEntries = parseGenbankSynEntries(r.syn_gb);
+      const gbNote = gbEntries.length
+        ? ` (incl. ${gbEntries.map((e) => e.count !== null ? `${e.name}: ${fmt(e.count)}` : e.name).join(', ')})`
+        : '';
+      const rows = [
+        ['WCVP Synonyms', r.syn || 'None listed'],
+        ['Lifeform', lifeText],
+        ['GenBank Sequences', `${fmt(r.seq)} verified${gbNote}`],
+        ['Detected Genes', r.genes || 'None'],
+        ['Provenance', formatProvenance(r)],
+        ['IUCN Red List', r.iucn ? `${r.iucn}${r.iucn_yr ? ` (${r.iucn_yr})` : ''}` : 'Not assessed / not found'],
+        ['DENR DAO 2026-20', r.dao || 'Unlisted'],
+        ['CITES Listing', r.cites || 'Unlisted'],
+        ['External Records', `<a href="${ncbiUrl(r)}" target="_blank" rel="noopener">NCBI GenBank</a>${powo ? ` &middot; <a href="${powo}" target="_blank" rel="noopener">Kew POWO</a>` : ''}`]
+      ];
+      el('dlg-dl').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${k === 'External Records' ? v : esc(v)}</dd>`).join('');
+      el('detail-dialog').showModal();
+    }
+
+    function downloadCsv() {
+      const headers = ['species', 'family', 'authors', 'first_published', 'lifeform', 'synonyms', 'total_sequences', 'rbcL', 'matK', 'ITS', 'psbA_trnH', 'trnL_F', 'plastome', 'provenance', 'ph_geo_seqs', 'ph_vouchered_seqs', 'iucn_status', 'dao_2026_20', 'cites_appendix', 'powo_id'];
+      const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.join(',')];
+      for (const r of FILTERED) {
+        lines.push([
+          r.sp, r.fam, r.auth, r.yr.replace(/^\(+|\)+$/g, ''), r.life, r.syn, r.seq,
+          r.rbcl, r.matk, r.its, r.psba, r.trnl, r.plast,
+          r.prov, r.ph_geo, r.ph_vch, r.iucn, r.dao, r.cites, r.powo
+        ].map(csvCell).join(','));
+      }
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ph_endemics_barcoding_filtered.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function wireEvents() {
+      const qInput = el('q');
+      const qBox = el('q-listbox');
+      const explorer = el('explorer-viewport');
+
+      el('filter-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearTimeout(searchTimer);
+        closeDropdown();
+        applyFilters();
+      });
+
+      qInput.addEventListener('input', () => {
+        activeSearchScope = null;
+        updateDropdown();
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(applyFilters, 110);
+      });
+
+      qInput.addEventListener('focus', () => {
+        if (qInput.value.trim() && !activeSearchScope) updateDropdown();
+      });
+
+      qInput.addEventListener('blur', closeDropdown);
+
+      qInput.addEventListener('keydown', (e) => {
+        if (e.isComposing) return;
+        if (e.key === 'Enter' && activeSuggestionIdx < 0) {
+          e.preventDefault();
+          clearTimeout(searchTimer);
+          closeDropdown();
+          applyFilters();
+          return;
+        }
+        if (qBox.hidden || !currentSuggestions.length) return;
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setActiveSuggestion((activeSuggestionIdx + 1) % currentSuggestions.length);
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setActiveSuggestion(activeSuggestionIdx <= 0 ? currentSuggestions.length - 1 : activeSuggestionIdx - 1);
+        } else if (e.key === 'Enter' && activeSuggestionIdx >= 0) {
+          e.preventDefault();
+          selectSuggestion(activeSuggestionIdx);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeDropdown();
+        }
+      });
+
+      qBox.addEventListener('mousedown', (e) => {
+        const li = e.target.closest('li[data-idx]');
+        if (!li) return;
+        e.preventDefault();
+        selectSuggestion(Number(li.dataset.idx));
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-box')) closeDropdown();
+      });
+
+      explorer.addEventListener('change', (e) => {
+        if (e.target.matches('input[name="seq"]') && e.target.value === 'unsequenced') {
+          for (const cb of document.querySelectorAll('input[name="prov"]')) cb.checked = false;
+        } else if (e.target.matches('input[name="prov"]') && e.target.checked) {
+          const unseq = document.querySelector('input[name="seq"][value="unsequenced"]');
+          if (unseq?.checked) {
+            const seqRadio = document.querySelector('input[name="seq"][value="sequenced"]');
+            if (seqRadio) seqRadio.checked = true;
+          }
+        }
+        if (e.target.matches('input[type="radio"], input[type="checkbox"]')) {
+          applyFilters();
+        }
+      });
+
+      explorer.addEventListener('click', (e) => {
+        const btn = e.target.closest('button.logic-btn');
+        if (!btn) return;
+        const wrap = btn.closest('.logic-toggle');
+        const grp = wrap.dataset.group;
+        filterModes[grp] = btn.dataset.mode;
+        for (const b of wrap.querySelectorAll('button.logic-btn')) {
+          b.setAttribute('aria-pressed', String(b === btn));
+        }
+        applyFilters();
+      });
+
+      el('active-filters').addEventListener('click', (e) => {
+        if (e.target.closest('#btn-chips-clear')) {
+          resetAllFilters();
+          return;
+        }
+        const xBtn = e.target.closest('button.filter-chip-x');
+        if (!xBtn) return;
+        const { chipType, chipVal } = xBtn.dataset;
+        if (chipType === 'q') {
+          activeSearchScope = null;
+          el('q').value = '';
+        } else if (chipType === 'seq') {
+          const allRadio = document.querySelector('input[name="seq"][value="all"]');
+          if (allRadio) allRadio.checked = true;
+        } else {
+          const cb = document.querySelector(`input[name="${chipType}"][value="${CSS.escape(chipVal)}"]`);
+          if (cb) cb.checked = false;
+        }
+        applyFilters();
+      });
+
+      el('btn-reset').addEventListener('click', resetAllFilters);
+      el('btn-csv').addEventListener('click', downloadCsv);
+      el('btn-prev').addEventListener('click', () => {
+        if (page > 1) { page--; renderTable(!el('btn-reset').disabled); }
+      });
+      el('btn-next').addEventListener('click', () => {
+        page++;
+        renderTable(!el('btn-reset').disabled);
+      });
+
+      const thead = el('species-table').tHead;
+      thead.addEventListener('click', (e) => {
+        const btn = e.target.closest('button.sort-btn');
+        if (!btn) return;
+        const th = btn.closest('th');
+        const nextKey = th.dataset.key;
+        const nextDir = (sortKey === nextKey && sortDir === 'ascending') ? 'descending' : 'ascending';
+        for (const h of thead.rows[0].cells) h.removeAttribute('aria-sort');
+        th.setAttribute('aria-sort', nextDir);
+        sortKey = nextKey;
+        sortDir = nextDir;
+        sortFiltered();
+        page = 1;
+        renderTable(!el('btn-reset').disabled);
+        el('sort-status').textContent = `Sorted by ${btn.textContent.trim()}, ${nextDir}, ${FILTERED.length} species`;
+      });
+
+      el('all-loci-search').addEventListener('input', (e) => {
+        const term = e.target.value.trim().toLowerCase();
+        for (const lbl of el('all-loci-list').querySelectorAll('label.check-item')) {
+          const match = !term || lbl.dataset.gene.includes(term);
+          lbl.hidden = !match;
+        }
+      });
+
+      el('btn-about').addEventListener('click', () => el('about-dialog').showModal());
+
+      const sidebar = el('filter-sidebar');
+      const backdrop = el('filter-backdrop');
+      const btnFilters = el('btn-filters');
+      const closeDrawer = () => {
+        sidebar.classList.remove('is-open');
+        backdrop.classList.remove('is-open');
+        btnFilters.setAttribute('aria-expanded', 'false');
+      };
+      btnFilters.addEventListener('click', () => {
+        const opening = !sidebar.classList.contains('is-open');
+        sidebar.classList.toggle('is-open', opening);
+        backdrop.classList.toggle('is-open', opening);
+        btnFilters.setAttribute('aria-expanded', String(opening));
+      });
+      backdrop.addEventListener('click', closeDrawer);
+      el('btn-drawer-done').addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sidebar.classList.contains('is-open')) closeDrawer();
+      });
+
+      el('table-body').addEventListener('click', (e) => {
+        const btn = e.target.closest('button.sp-btn');
+        if (!btn) return;
+        const r = FILTERED[Number(btn.dataset.idx)];
+        if (r) openDetail(r);
+      });
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('./data.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const payload = await res.json();
+        META = payload.meta || {};
+        ALL = (payload.records || []).map((r) => {
+          const syns = parseTokenList(r.syn, false);
+          const genes = parseTokenList(r.genes, true);
+          const genus = r.sp ? r.sp.split(/\s+/)[0] : '';
+          return {
+            ...r,
+            _genus: genus,
+            _genusLower: genus.toLowerCase(),
+            _habits: splitLifeforms(r.life),
+            _syns: syns,
+            _synsLower: syns.map((s) => s.toLowerCase()),
+            _genes: genes,
+            _genesLower: genes.map((g) => g.toLowerCase()),
+            _searchHay: `${r.sp} ${r.fam} ${r.syn} ${r.genes} ${r.trnl > 0 ? 'trnL-F' : ''} ${r.psba > 0 ? 'psbA-trnH' : ''} ${r.plast > 0 ? 'plastome' : ''}`.toLowerCase()
+          };
+        });
+        buildSearchIndex();
+
+        const geneCounts = new Map();
+        for (const r of ALL) {
+          for (const g of r._genes) {
+            if (g.startsWith('other_')) continue;
+            geneCounts.set(g, (geneCounts.get(g) || 0) + 1);
+          }
+        }
+        const sortedGenes = [...geneCounts.entries()]
+          .sort((a, b) => (b[1] - a[1]) || collator.compare(a[0], b[0]));
+        el('all-loci-list').innerHTML = sortedGenes.map(([g, n]) => {
+          const gl = g.toLowerCase();
+          return `<label class="check-item mono" data-gene="${esc(gl)}" data-label="${esc(g)}" title="${esc(g)} (${fmt(n)} species)"><input type="checkbox" name="all_locus" value="${esc(gl)}"> ${esc(g)} <span class="opt-field">(${fmt(n)})</span></label>`;
+        }).join('');
+
+        const pct = (n) => META.total_species ? ((100 * n) / META.total_species).toFixed(1) : '0.0';
+        const phPct = META.total_species ? ((100 * META.ph_geo_species) / META.total_species).toFixed(1) : '0.0';
+        el('about-summary-text').textContent =
+          `Across ${fmt(META.total_species)} non-hybrid Philippine endemic vascular plant species in ${fmt(META.total_families)} families, ` +
+          `${fmt(META.sequenced_species)} (${pct(META.sequenced_species)}%) have at least one verified NCBI GenBank sequence ` +
+          `(${fmt(META.cbol_2_species)} with both rbcL and matK, ${fmt(META.plastome_species)} with complete plastomes). ` +
+          `Only ${fmt(META.ph_geo_species)} species (${phPct}%) carry confirmed Philippine locality metadata (${fmt(META.ph_vouchered_species)} vouchered), ` +
+          `leaving ${fmt(META.priority_gaps)} threatened or CITES-listed endemic species with zero verified GenBank sequences.`;
+
+        const withLife = ALL.filter((r) => r._habits.length > 0).length;
+        el('about-methods-text').append(
+          ` Lifeform habits are derived from WCVP records (available for ${fmt(withLife)} of ${fmt(ALL.length)} species).`
+        );
+
+        if (META.generated_at) {
+          el('about-updated').textContent = `Updated ${META.generated_at}`;
+        }
+
+        wireEvents();
+        applyFilters();
+      } catch (err) {
+        el('table-body').innerHTML = `<tr><td colspan="9" class="empty-state">Failed to load data.json (${esc(err.message)}). Serve this folder over HTTP rather than file://.</td></tr>`;
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
